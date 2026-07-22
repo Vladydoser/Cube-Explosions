@@ -1,50 +1,62 @@
-using System.Collections.Generic;
+using System;
 using UnityEngine;
 
 public class Cube : MonoBehaviour
 {
-    [SerializeField, Range(0f, 100f)] private float _chanceSeparation;
-    [SerializeField] private ParticleSystem _effect;
-    [SerializeField] private float _explosionForce;
-    [SerializeField] private float _explosionRadius;
+    public readonly struct CubeDestroyedInfo
+    {
+        public readonly Vector3 Position;
+        public readonly Quaternion Rotation;
+        public readonly Vector3 Scale;
+        public readonly float Chance;
 
-    private Vector3 _currentPosition;
-    private Vector3 _currentScale;
-    private Quaternion _currentRotation;
+        public CubeDestroyedInfo(Vector3 position, Quaternion rotation, Vector3 scale, float chance)
+        {
+            Position = position;
+            Rotation = rotation;
+            Scale = scale;
+            Chance = chance;
+        }
+    }
+
+    [SerializeField, Range(0f, 100f)] private float _chanceSeparation;
+
     private bool _isInitialized = false;
-    private Spawner _spawner;
+
+    public Renderer Renderer { get; private set; }
+    public Rigidbody Rigidbody { get; private set; }
+
+    public event Action<CubeDestroyedInfo> OnDestroyed;
 
     private void Awake()
     {
-        _spawner = FindObjectOfType<Spawner>();
+        Renderer = GetComponent<Renderer>();
+        Rigidbody = GetComponent<Rigidbody>();
+    }
+
+    private void OnDestroy()
+    {
+        OnDestroyed = null;
     }
 
     public void Initialize(float chance)
     {
-        if (_isInitialized) return;
+        if (_isInitialized)
+            return;
+
         _chanceSeparation = chance;
         _isInitialized = true;
     }
 
     public void HandleClick()
     {
-        _currentPosition = gameObject.transform.position;
-        _currentScale = gameObject.transform.localScale;
-        _currentRotation = gameObject.transform.rotation;
 
         if (Randomize.IsChanceSuccessful(_chanceSeparation))
         {
-            Explode(_spawner.SpawnCube(_currentPosition, _currentScale, _currentRotation, _chanceSeparation));
-            Instantiate(_effect, transform.position, transform.rotation);
+            var info = new CubeDestroyedInfo(transform.position, transform.rotation, transform.localScale, _chanceSeparation);
+            OnDestroyed?.Invoke(info);
         }
 
         Destroy(gameObject);
     }
-
-    private void Explode(List<Rigidbody> explodableObjects)
-    {
-        foreach (Rigidbody explodableObject in explodableObjects)
-            explodableObject.AddExplosionForce(_explosionForce, _currentPosition, _explosionRadius);
-    }
 }
-
