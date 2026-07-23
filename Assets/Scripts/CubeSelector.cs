@@ -15,7 +15,7 @@ public class CubeSelector : MonoBehaviour
         {
             if (hit.transform.gameObject.TryGetComponent(out Cube cube))
             {
-                cube.HandleClick();
+                cube.Click();
             }
         }
     }

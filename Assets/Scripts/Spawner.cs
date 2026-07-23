@@ -15,22 +15,33 @@ public class Spawner : MonoBehaviour
     {
         Cube[] cubes = FindObjectsOfType<Cube>();
 
-        foreach(var cube in cubes)
-            cube.OnDestroyed += HandleCubeDestroyed;
+        foreach (var cube in cubes)
+            cube.OnClicked += HandleCubeClicked;
     }
 
-    private List<Rigidbody> SpawnCube(Cube.CubeDestroyedInfo info)
+    private void HandleCubeClicked(Cube cube)
     {
-        int countCube = Randomize.GetRandomCubeCount();
+        if (GetChanceSpawn(cube))
+        {
+            List<Rigidbody> newRigidbodies = SpawnCube(cube, Randomize.GetRandomCubeCount());
+            Explode(newRigidbodies, cube);
+        }
+
+        Instantiate(_effect, cube.transform.position, cube.transform.rotation);
+        Destroy(cube.gameObject);
+    }
+
+    private List<Rigidbody> SpawnCube(Cube cube, int countCube)
+    {
         List<Rigidbody> spawnedCubes = new();
 
         for (int i = 0; i < countCube; i++)
         {
-            Cube newCube = Instantiate(_cubePrefab, info.Position, info.Rotation);
-            newCube.transform.localScale = info.Scale / ScaleReductionFactor;
-            newCube.Initialize(info.Chance / ChanceReductionFactor);
+            Cube newCube = Instantiate(_cubePrefab, cube.transform.position, cube.transform.rotation);
+            newCube.transform.localScale = cube.transform.localScale / ScaleReductionFactor;
+            newCube.Initialize(cube.ChanceSeparation / ChanceReductionFactor);
             newCube.Renderer.material.color = new Color(Random.value, Random.value, Random.value);
-            newCube.OnDestroyed += HandleCubeDestroyed;
+            newCube.OnClicked += HandleCubeClicked;
 
             spawnedCubes.Add(newCube.Rigidbody);
         }
@@ -38,16 +49,11 @@ public class Spawner : MonoBehaviour
         return spawnedCubes;
     }
 
-    private void HandleCubeDestroyed(Cube.CubeDestroyedInfo info)
-    {
-        List<Rigidbody> newRigidbodies = SpawnCube(info);
-        Explode(newRigidbodies, info);
-        Instantiate(_effect, info.Position, info.Rotation);
-    }
-
-    private void Explode(List<Rigidbody> explodableObjects, Cube.CubeDestroyedInfo info)
+    private void Explode(List<Rigidbody> explodableObjects, Cube cube)
     {
         foreach (Rigidbody explodableObject in explodableObjects)
-            explodableObject.AddExplosionForce(_explosionForce, info.Position, _explosionRadius);
+            explodableObject.AddExplosionForce(_explosionForce, cube.transform.position, _explosionRadius);
     }
+
+    private bool GetChanceSpawn(Cube cube) => Randomize.IsChanceSuccessful(cube.ChanceSeparation);
 }

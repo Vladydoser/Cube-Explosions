@@ -370,6 +370,7 @@ GameObject:
   - component: {fileID: 330585545}
   - component: {fileID: 330585544}
   - component: {fileID: 330585547}
+  - component: {fileID: 330585549}
   - component: {fileID: 330585548}
   m_Layer: 0
   m_Name: Main Camera
@@ -505,9 +506,22 @@ MonoBehaviour:
   m_GameObject: {fileID: 330585543}
   m_Enabled: 1
   m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1873b6c8860983248a200cf1782af2be, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &330585549
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 330585543}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7179cae1666f34846904eef1bcb0f5a2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _clickInput: {fileID: 330585548}
 --- !u!1001 &358881731
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1217,8 +1231,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 123757777cde2614e9685d44c6e2d7f8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _cubePrefab: {fileID: 2127063823822755199, guid: e77e145c5cd72fb4cb0c28c0fbbf10e4,
+  _cubePrefab: {fileID: 1504236596975502523, guid: e77e145c5cd72fb4cb0c28c0fbbf10e4,
     type: 3}
+  _effect: {fileID: 2069554951097508995, guid: 37f2e1f2f74aafe48a24fba046638f7e, type: 3}
+  _explosionForce: 50
+  _explosionRadius: 10
 --- !u!4 &1574465638
 Transform:
   m_ObjectHideFlags: 0
