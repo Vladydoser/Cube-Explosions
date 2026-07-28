@@ -5,11 +5,13 @@ public class Spawner : MonoBehaviour
 {
     private const float ScaleReductionFactor = 2f;
     private const float ChanceReductionFactor = 2f;
+    private const float ForceScaleFactor = 3f;
+    private const float RadiusScaleFactor = 2f;
 
     [SerializeField] private Cube _cubePrefab;
     [SerializeField] private ParticleSystem _effect;
-    [SerializeField] private float _explosionForce;
-    [SerializeField] private float _explosionRadius;
+    [SerializeField] private float _baseExplosionForce;
+    [SerializeField] private float _baseExplosionRadius;
 
     private void Start()
     {
@@ -24,7 +26,11 @@ public class Spawner : MonoBehaviour
         if (GetChanceSpawn(cube))
         {
             List<Rigidbody> newRigidbodies = SpawnCube(cube, Randomize.GetRandomCubeCount());
-            Explode(newRigidbodies, cube);
+            ExplodeSpawnedCubes(newRigidbodies, cube);
+        }
+        else
+        {
+            ExplodeNearbyCubes(cube);
         }
 
         Instantiate(_effect, cube.transform.position, cube.transform.rotation);
@@ -49,10 +55,33 @@ public class Spawner : MonoBehaviour
         return spawnedCubes;
     }
 
-    private void Explode(List<Rigidbody> explodableObjects, Cube cube)
+    private void ExplodeSpawnedCubes(List<Rigidbody> explodableObjects, Cube cube)
     {
         foreach (Rigidbody explodableObject in explodableObjects)
-            explodableObject.AddExplosionForce(_explosionForce, cube.transform.position, _explosionRadius);
+            explodableObject.AddExplosionForce(_baseExplosionForce, cube.transform.position, _baseExplosionRadius);
+    }
+
+    private void ExplodeNearbyCubes(Cube cube)
+    {
+        Vector3 position = cube.transform.position;
+        float force = _baseExplosionForce * ForceScaleFactor / cube.transform.localScale.x;
+        float radius = _baseExplosionRadius * RadiusScaleFactor / cube.transform.localScale.x;
+
+        foreach (Rigidbody explodableObject in GetExplodableCubes(position, radius, cube.Rigidbody))
+            explodableObject.AddExplosionForce(force, position, radius);
+    }
+
+    private List<Rigidbody> GetExplodableCubes(Vector3 position, float radius, Rigidbody exclude)
+    {
+        Collider[] hits = Physics.OverlapSphere(position, radius);
+
+        List<Rigidbody> cubes = new();
+
+        foreach (Collider hit in hits)
+            if (hit.attachedRigidbody != null && hit.attachedRigidbody != exclude)
+                cubes.Add(hit.attachedRigidbody);
+
+        return cubes;
     }
 
     private bool GetChanceSpawn(Cube cube) => Randomize.IsChanceSuccessful(cube.ChanceSeparation);
