@@ -1234,8 +1234,8 @@ MonoBehaviour:
   _cubePrefab: {fileID: 1504236596975502523, guid: e77e145c5cd72fb4cb0c28c0fbbf10e4,
     type: 3}
   _effect: {fileID: 2069554951097508995, guid: 37f2e1f2f74aafe48a24fba046638f7e, type: 3}
-  _explosionForce: 50
-  _explosionRadius: 10
+  _baseExplosionForce: 50
+  _baseExplosionRadius: 15
 --- !u!4 &1574465638
 Transform:
   m_ObjectHideFlags: 0
