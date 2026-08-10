@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 public class CubeSelector : MonoBehaviour
@@ -6,16 +7,18 @@ public class CubeSelector : MonoBehaviour
 
     private void OnEnable() => _clickInput.OnClick += HandleClick;
     private void OnDisable() => _clickInput.OnClick -= HandleClick;
-    
+
+    public event Action<Cube> OnCubeSelected;
+
     private void HandleClick()
     {
         Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
 
         if (Physics.Raycast(ray, out RaycastHit hit))
         {
-            if (hit.transform.gameObject.TryGetComponent(out Cube cube))
+            if (hit.transform.TryGetComponent(out Cube cube))
             {
-                cube.Click();
+                OnCubeSelected?.Invoke(cube);
             }
         }
     }

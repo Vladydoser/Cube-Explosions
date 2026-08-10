@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class Randomize
+public static class Randomize
 {
     private const float MinPercent = 0.0f;
     private const float MaxPercent = 100.0f;

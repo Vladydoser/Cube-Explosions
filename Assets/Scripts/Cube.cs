@@ -13,16 +13,12 @@ public class Cube : MonoBehaviour
     public Renderer Renderer { get; private set; }
     public Rigidbody Rigidbody { get; private set; }
 
-    public event Action<Cube> OnClicked;
-
     private void Awake()
     {
         Renderer = GetComponent<Renderer>();
         Rigidbody = GetComponent<Rigidbody>();
         ChanceSeparation = _chanceSeparation;
     }
-
-    private void OnDestroy() => OnClicked = null;
 
     public void Initialize(float chance)
     {
@@ -32,6 +28,4 @@ public class Cube : MonoBehaviour
         ChanceSeparation = chance;
         _isInitialized = true;
     }
-
-    public void Click() => OnClicked?.Invoke(this);
 }
